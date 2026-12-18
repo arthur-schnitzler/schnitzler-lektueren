@@ -1,0 +1,64 @@
+name: Listen aus der PMB aktualisieren
+
+on:
+  workflow_dispatch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-lists-from-pmb
+
+jobs:
+  update_lists:
+    name: listperson.xml und listwork.xml aktualisieren
+    runs-on: ubuntu-latest
+    env:
+      SAXON_VERSION: "12.4"
+      RESOLVER_VERSION: "5.2.1"
+    steps:
+    - name: Perform Checkout
+      uses: actions/checkout@v5
+    - name: Set up JDK 17
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: "17"
+    - name: Download Saxon-HE and XML Resolver
+      run: |
+        mkdir -p "$RUNNER_TEMP/lib"
+        MAVEN="https://repo1.maven.org/maven2"
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/lib/saxon.jar" "$MAVEN/net/sf/saxon/Saxon-HE/$SAXON_VERSION/Saxon-HE-$SAXON_VERSION.jar"
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/lib/xmlresolver.jar" "$MAVEN/org/xmlresolver/xmlresolver/$RESOLVER_VERSION/xmlresolver-$RESOLVER_VERSION.jar"
+    - name: Download PMB-Gesamtlisten
+      run: |
+        mkdir -p "$RUNNER_TEMP/pmb"
+        for liste in listperson listbibl; do
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/pmb/$liste.xml" "https://pmb.acdh.oeaw.ac.at/media/$liste.xml"
+        done
+    # listperson-notes.xml und "listwork (original).xml" werden bewusst nicht aktualisiert:
+    # Sie enthalten Angaben, die es in der PMB nicht gibt.
+    - name: Listen aktualisieren
+      run: |
+        XSLT_DIR="xslt/update listen und idnos"
+        saxon() { java -Xmx4g -cp "$RUNNER_TEMP/lib/saxon.jar:$RUNNER_TEMP/lib/xmlresolver.jar" net.sf.saxon.Transform "$@"; }
+        update() {
+          saxon -s:"data/indices/$1.xml" -xsl:"$XSLT_DIR/1_updateLists-gesamtliste.xsl" -o:"$RUNNER_TEMP/$1-1.xml" pmb-liste="file://$RUNNER_TEMP/pmb/$2.xml"
+          saxon -s:"$RUNNER_TEMP/$1-1.xml" -xsl:"$XSLT_DIR/2_namespace-fix.xsl" -o:"$RUNNER_TEMP/$1-2.xml"
+        }
+        update listperson listperson
+        update listwork listbibl
+        # erst übernehmen, wenn beide Listen fehlerfrei durchgelaufen sind
+        cp "$RUNNER_TEMP/listperson-2.xml" data/indices/listperson.xml
+        cp "$RUNNER_TEMP/listwork-2.xml" data/indices/listwork.xml
+    - name: Commit and push
+      run: |
+        git add data/indices/listperson.xml data/indices/listwork.xml
+        if git diff --staged --quiet; then
+          echo "Keine Änderungen."
+        else
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update listperson and listwork from PMB"
+          git push
+        fi
