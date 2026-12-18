@@ -87,6 +87,7 @@
             <div class="card-body-index entity-layout">
                 <!-- Linke Spalte: Steckbrief -->
                 <aside class="entity-sidebar" aria-label="Steckbrief">
+                    <h2 class="visually-hidden">Steckbrief</h2>
                     <xsl:call-template name="person-portrait-card">
                         <xsl:with-param name="entity" select="."/>
                         <xsl:with-param name="namensformen" select="$namensformen"/>
@@ -613,7 +614,9 @@
             data-tab="tab-erwaehnungen"
             data-hash="erwaehnungen">
             <span class="tab-title-row">
-                <span class="tab-title">Erwähnungen</span>
+                <span class="tab-title">
+                    <xsl:value-of select="$mentions-tab-label"/>
+                </span>
                 <xsl:if test="$mentionsCount gt 0">
                     <span class="tab-count">
                         <xsl:value-of select="$mentionsCount"/>
@@ -696,7 +699,11 @@
         </xsl:if>
     </xsl:template>
     <!-- Ressourcen-Block: bunte Pills aus list-of-relevant-uris
-         (alle Idnos, die nicht Normdaten sind). Wikipedia wird zuerst gerendert. -->
+         (alle Idnos, die nicht Normdaten sind). Sind in list-of-relevant-uris
+         cluster-Elemente definiert, werden die Pills nach item/@cluster gruppiert
+         (Gruppe mit Icon/Initialen und Beschriftung); Pills ohne Cluster sammelt
+         der Cluster mit @rest="true" ein; fehlt er, folgen sie als eine Reihe.
+         Wikipedia wird jeweils zuerst gerendert. -->
     <xsl:template name="lod-ressourcen">
         <xsl:param name="idno" as="node()"/>
         <xsl:variable name="wiki-idno"
@@ -711,22 +718,126 @@
         </xsl:variable>
         <xsl:if
             test="$wiki-idno or key('only-relevant-uris', $res-idnos/tei:idno/@subtype, $relevant-uris)[1]">
-            <div class="side-block">
+            <xsl:variable name="clusters" select="$relevant-uris/descendant::cluster[@id][not(@rest = 'true')]"/>
+            <!-- Sammelcluster ("Mehr") für alles ohne Zuordnung -->
+            <xsl:variable name="rest-cluster" as="element()?"
+                select="$relevant-uris/descendant::cluster[@id][@rest = 'true'][1]"/>
+            <xsl:variable name="cluster-ids" as="xs:string*" select="$clusters/@id/string()"/>
+            <xsl:variable name="wiki-cluster" as="xs:string" select="
+                    string(key('only-relevant-uris', 'wikipedia', $relevant-uris)[1]/@cluster[. = $cluster-ids])"/>
+            <!-- Gruppen in Reihenfolge der cluster-Elemente, Pills ohne Cluster zuletzt;
+                 leere Gruppen liefert ressourcen-gruppe nicht aus -->
+            <xsl:variable name="gruppen" as="element()*">
+                <xsl:for-each select="$clusters">
+                    <xsl:variable name="cid" select="string(@id)"/>
+                    <xsl:call-template name="ressourcen-gruppe">
+                        <xsl:with-param name="cluster" select="."/>
+                        <xsl:with-param name="idnos"
+                            select="$res-idnos/tei:idno[key('only-relevant-uris', @subtype, $relevant-uris)/@cluster = $cid]"/>
+                        <xsl:with-param name="wiki-idno"
+                            select="$wiki-idno[$wiki-cluster = $cid]"/>
+                    </xsl:call-template>
+                </xsl:for-each>
+                <xsl:call-template name="ressourcen-gruppe">
+                    <xsl:with-param name="cluster" select="$rest-cluster"/>
+                    <xsl:with-param name="idnos"
+                        select="$res-idnos/tei:idno[not(key('only-relevant-uris', @subtype, $relevant-uris)/@cluster = $cluster-ids)]"/>
+                    <xsl:with-param name="wiki-idno" select="$wiki-idno[$wiki-cluster = '']"/>
+                </xsl:call-template>
+            </xsl:variable>
+            <div class="side-block ressourcen-block">
                 <h3>Ressourcen</h3>
-                <p class="buttonreihe">
-                    <xsl:if test="$wiki-idno">
-                        <xsl:variable name="wiki-item"
-                            select="key('only-relevant-uris', 'wikipedia', $relevant-uris)"/>
-                        <xsl:call-template name="mam:pill">
-                            <xsl:with-param name="current-idno" select="$wiki-idno"/>
-                            <xsl:with-param name="pill" select="$wiki-item"/>
-                        </xsl:call-template>
-                    </xsl:if>
+                <!-- alle Gruppen ein-/ausklappen; entity-tabs.js blendet den Button ein -->
+                <button type="button" class="ressourcen-alle" hidden="hidden"
+                    title="Alle Gruppen einklappen" aria-label="Alle Gruppen einklappen">
+                    <span class="ressourcen-chevron" aria-hidden="true"/>
+                    <span class="ressourcen-chevron" aria-hidden="true"/>
+                </button>
+                <div class="ressourcen-gruppen">
+                    <xsl:copy-of select="$gruppen"/>
+                </div>
+                <!-- Modals für @ana='multiple' nur einmal ausgeben -->
+                <xsl:variable name="alle-links" as="node()*">
                     <xsl:call-template name="mam:idnosToLinks">
                         <xsl:with-param name="idnos-of-current" select="$res-idnos"/>
                     </xsl:call-template>
-                </p>
+                </xsl:variable>
+                <xsl:copy-of select="$alle-links[self::*][tokenize(@class, '\s+') = 'modal']"/>
             </div>
+        </xsl:if>
+    </xsl:template>
+    <!-- Eine Gruppe des Ressourcen-Blocks; $cluster leer = Pills ohne Cluster, wenn es keinen Sammelcluster gibt.
+         Liefert nichts, wenn keine Pill entsteht. -->
+    <xsl:template name="ressourcen-gruppe">
+        <xsl:param name="cluster" as="element()?"/>
+        <xsl:param name="idnos" as="element()*"/>
+        <xsl:param name="wiki-idno" as="element()?"/>
+        <xsl:variable name="links" as="node()*">
+            <xsl:if test="$wiki-idno">
+                <xsl:call-template name="mam:pill">
+                    <xsl:with-param name="current-idno" select="$wiki-idno"/>
+                    <xsl:with-param name="pill"
+                        select="key('only-relevant-uris', 'wikipedia', $relevant-uris)[1]"/>
+                </xsl:call-template>
+            </xsl:if>
+            <xsl:if test="exists($idnos)">
+                <xsl:variable name="idnos-el" as="node()">
+                    <xsl:element name="idnos">
+                        <xsl:copy-of select="$idnos"/>
+                    </xsl:element>
+                </xsl:variable>
+                <xsl:call-template name="mam:idnosToLinks">
+                    <xsl:with-param name="idnos-of-current" select="$idnos-el"/>
+                </xsl:call-template>
+            </xsl:if>
+        </xsl:variable>
+        <xsl:variable name="pills" select="$links[not(self::* and tokenize(@class, '\s+') = 'modal')]"/>
+        <xsl:if test="exists($pills[self::*])">
+            <xsl:choose>
+                <xsl:when test="$cluster">
+                    <!-- einklappbar, standardmäßig offen -->
+                    <details class="ressourcen-gruppe" data-cluster="{$cluster/@id}" open="open">
+                        <summary>
+                            <xsl:choose>
+                                <xsl:when test="$cluster/icon/@src">
+                                    <img class="ressourcen-icon" src="{$cluster/icon/@src}" alt=""/>
+                                </xsl:when>
+                                <xsl:when test="$cluster/icon/*">
+                                    <span class="ressourcen-icon" aria-hidden="true">
+                                        <xsl:copy-of select="$cluster/icon/*" copy-namespaces="no"/>
+                                    </span>
+                                </xsl:when>
+                                <xsl:otherwise>
+                                    <span class="ressourcen-icon ressourcen-icon-initialen" aria-hidden="true">
+                                        <xsl:if test="$cluster/color">
+                                            <xsl:attribute name="style"
+                                                select="concat('background-color: ', normalize-space($cluster/color))"/>
+                                        </xsl:if>
+                                        <xsl:value-of select="
+                                                if ($cluster/initials) then
+                                                    normalize-space($cluster/initials)
+                                                else
+                                                    '+'"/>
+                                    </span>
+                                </xsl:otherwise>
+                            </xsl:choose>
+                            <span class="ressourcen-gruppe-label">
+                                <xsl:value-of select="normalize-space($cluster/label)"/>
+                            </span>
+                            <span class="ressourcen-chevron" aria-hidden="true"/>
+                        </summary>
+                        <p class="buttonreihe">
+                            <xsl:copy-of select="$pills"/>
+                        </p>
+                    </details>
+                </xsl:when>
+                <!-- ohne Cluster: nur die Pills, ohne Überschrift und Einrückung -->
+                <xsl:otherwise>
+                    <p class="buttonreihe ressourcen-rest">
+                        <xsl:copy-of select="$pills"/>
+                    </p>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:if>
     </xsl:template>
     <!-- Anzahl der direkten Erwähnungen einer Entität -->
@@ -836,6 +947,7 @@
             <div class="card-body-index entity-layout">
                 <!-- Linke Spalte: Steckbrief -->
                 <aside class="entity-sidebar" aria-label="Steckbrief">
+                    <h2 class="visually-hidden">Steckbrief</h2>
                     <xsl:variable name="work-kind" select="normalize-space(tei:note[@type = 'work_kind'][1])"/>
                     <xsl:if test="tei:author and tei:date[1] or $work-kind != '' or tei:title[@type = 'werk_bibliografische-angabe' or starts-with(@type, 'werk_link') or @type = 'anno' or mam:name-kind(@type) = ('variante', 'arbeitstitel', 'veroeffentlicht', 'pseudonym', 'frueher')]">
                         <div class="side-block">
@@ -1034,6 +1146,7 @@
                 <div class="card-body-index entity-layout">
                     <!-- Linke Spalte: Steckbrief -->
                     <aside class="entity-sidebar" aria-label="Steckbrief">
+                        <h2 class="visually-hidden">Steckbrief</h2>
                         <xsl:call-template name="place-namensvarianten">
                             <xsl:with-param name="entity" select="."/>
                         </xsl:call-template>
@@ -1231,6 +1344,7 @@
             <div class="card-body-index entity-layout">
                 <!-- Linke Spalte: Steckbrief -->
                 <aside class="entity-sidebar" aria-label="Steckbrief">
+                    <h2 class="visually-hidden">Steckbrief</h2>
                     <xsl:call-template name="org-namensvarianten">
                         <xsl:with-param name="entity" select="."/>
                     </xsl:call-template>
@@ -1415,6 +1529,7 @@
                 <div class="card-body-index entity-layout">
                     <!-- Linke Spalte: Steckbrief -->
                     <aside class="entity-sidebar" aria-label="Steckbrief">
+                        <h2 class="visually-hidden">Steckbrief</h2>
                         <xsl:call-template name="event-row-datum">
                             <xsl:with-param name="entity" select="."/>
                         </xsl:call-template>
@@ -1427,9 +1542,7 @@
                         <xsl:call-template name="lod-normdaten">
                             <xsl:with-param name="idno" select="$idnos"/>
                         </xsl:call-template>
-                        <xsl:call-template name="event-row-theaterzettel">
-                            <xsl:with-param name="entity" select="."/>
-                        </xsl:call-template>
+                        
                         <xsl:call-template name="event-row-tageszeitungen">
                             <xsl:with-param name="entity" select="."/>
                         </xsl:call-template>
@@ -1545,29 +1658,23 @@
                                 </xsl:attribute>
                                 <xsl:value-of select="normalize-space(tei:placeName)"/>
                             </xsl:element>
-                            <xsl:if test="./tei:location/tei:geo">
-                                <div id="map_detail" role="region" aria-label="Karte"
-                                    style="height: 200px; width: 100%; margin-top: .5rem;"/>
-                                <xsl:variable name="mlat"
-                                    select="replace(tokenize(./tei:location[1]/tei:geo[1], '\s')[1], ',', '.')"/>
-                                <xsl:variable name="mlong"
-                                    select="replace(tokenize(./tei:location[1]/tei:geo[1], '\s')[2], ',', '.')"/>
-                                <xsl:variable name="mappin"
-                                    select="concat('mlat=', $mlat, '&amp;mlon=', $mlong)"
-                                    as="xs:string"/>
-                                <xsl:variable name="openstreetmapurl"
-                                    select="concat('https://www.openstreetmap.org/?', $mappin, '#map=12/', $mlat, '/', $mlong)"/>
-                                <div class="text-end">
-                                    <a class="small d-block mt-1" target="_blank">
-                                        <xsl:attribute name="href">
-                                            <xsl:value-of select="$openstreetmapurl"/>
-                                        </xsl:attribute>
-                                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"/> OpenStreetMap </a>
-                                </div>
-                            </xsl:if>
                         </li>
                     </xsl:for-each>
                 </ul>
+                <!-- Eine gemeinsame Karte für alle Orte; befüllt wird sie in listevent.xsl -->
+                <xsl:variable name="geo"
+                    select="($entity/tei:listPlace/tei:place/tei:location/tei:geo[text()])[1]"/>
+                <xsl:if test="$geo">
+                    <div id="map_detail" role="region" aria-label="Karte"
+                        style="height: 200px; width: 100%; margin-top: .5rem;"/>
+                    <xsl:variable name="koordinaten"
+                        select="tokenize(normalize-space(replace($geo, ',', '.')), ' ')"/>
+                    <div class="text-end">
+                        <a class="small d-block mt-1" target="_blank"
+                            href="https://www.openstreetmap.org/?mlat={$koordinaten[1]}&amp;mlon={$koordinaten[2]}#map=12/{$koordinaten[1]}/{$koordinaten[2]}">
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"/> OpenStreetMap </a>
+                    </div>
+                </xsl:if>
             </div>
         </xsl:if>
     </xsl:template>
@@ -1674,38 +1781,7 @@
             </tr>
         </xsl:if>
     </xsl:template>
-    <!-- Theaterzettel-Zeile (nur Burgtheater-Vorstellungen) -->
-    <xsl:template name="event-row-theaterzettel">
-        <xsl:param name="entity" as="node()"/>
-        <xsl:if
-            test="($entity/descendant::tei:placeName/@key = 'pmb14' or $entity/descendant::tei:placeName/@key = 'pmb185621') and not(contains($entity/tei:eventName/@n, 'robe'))">
-            <div class="side-block">
-                <h3>Theaterzettel</h3>
-                <p>
-                    <a>
-                        <xsl:attribute name="target">
-                            <xsl:text>_blank</xsl:text>
-                        </xsl:attribute>
-                        <xsl:attribute name="href">
-                            <xsl:choose>
-                                <xsl:when test="year-from-date($entity/@when-iso) &lt; 1899">
-                                    <xsl:value-of
-                                        select="concat('https://anno.onb.ac.at/cgi-content/anno?aid=wtz&amp;datum=', replace($entity/@when-iso, '-', ''))"
-                                    />
-                                </xsl:when>
-                                <xsl:otherwise>
-                                    <xsl:value-of
-                                        select="concat('https://anno.onb.ac.at/cgi-content/anno?aid=bth&amp;datum=', replace($entity/@when-iso, '-', ''))"
-                                    />
-                                </xsl:otherwise>
-                            </xsl:choose>
-                        </xsl:attribute>
-                        <xsl:text>ANNO</xsl:text>
-                    </a>
-                </p>
-            </div>
-        </xsl:if>
-    </xsl:template>
+
     <!-- Tageszeitungen-Zeile (ANNO + DDB) -->
     <xsl:template name="event-row-tageszeitungen">
         <xsl:param name="entity" as="node()"/>
@@ -1834,14 +1910,17 @@
         <xsl:param name="mentions" as="node()"/>
         <xsl:variable name="commentaryMentionCount"
             select="count($mentions//tei:note[@ana = 'comment'])"/>
+        <!-- Orte, die in einem Brief nur als Versand- oder Empfangsort stehen -->
+        <xsl:variable name="placeMentionCount"
+            select="count($mentions//tei:note[@ana = 'correspPlace'])"/>
         <xsl:variable name="mentionCount" select="count($mentions//tei:note)"/>
-        <xsl:variable name="start-year" as="xs:integer">
-            <xsl:choose>
-                <xsl:when test="$current-edition = 'schnitzler-kultur'">1876</xsl:when>
-                <xsl:otherwise>1879</xsl:otherwise>
-            </xsl:choose>
-        </xsl:variable>
-        <xsl:variable name="end-year" as="xs:integer" select="1931"/>
+        <!-- Kontext beim Aufruf ist die Entität (person_detail, place_detail …) -->
+        <xsl:variable name="mentions-entity" select="."/>
+        <xsl:variable name="start-year" as="xs:integer" select="$mentions-start-year"/>
+        <xsl:variable name="end-year" as="xs:integer" select="$mentions-end-year"/>
+        <!-- zu viele Erwähnungen: Jahresblöcke ohne Einzeleinträge -->
+        <xsl:variable name="overflow" as="xs:boolean"
+            select="$mentions-max-inline gt 0 and count($mentions//tei:note) gt $mentions-max-inline"/>
         <xsl:if test="$mentionCount > 0">
             <!-- Anzahl der Jahre mit mindestens einer Erwähnung -->
             <xsl:variable name="years-with-entries" as="xs:integer">
@@ -1856,7 +1935,7 @@
             <div id="mentions">
                 <span class="infodesc mr-2">
                     <h2 class="visually-hidden">Erwähnungen</h2>
-                    <!-- Toolbar: Kommentar-Toggle + Summary -->
+                    <!-- Toolbar: Toggles (Kommentar, Versand-/Empfangsorte) + Summary -->
                     <div class="mentions-toolbar">
                         <xsl:if test="$commentaryMentionCount > 0">
                             <div class="annotation-toggle" data-type="commentary">
@@ -1867,6 +1946,19 @@
                                 </label>
                                 <span class="opt-title">Kommentar berücksichtigen</span>
                             </div>
+                        </xsl:if>
+                        <xsl:if test="$placeMentionCount > 0">
+                            <div class="annotation-toggle" data-type="corresp-place">
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-corresp-place-mentions"
+                                        checked="checked"/>
+                                    <span class="i-slider round" aria-hidden="true"/>
+                                </label>
+                                <span class="opt-title">Versand- und Empfangsorte
+                                    berücksichtigen</span>
+                            </div>
+                        </xsl:if>
+                        <xsl:if test="$commentaryMentionCount > 0 or $placeMentionCount > 0">
                             <span class="mentions-summary">
                                 <span class="ms-mentions">
                                     <b>
@@ -1937,7 +2029,7 @@
                             select="530 div ($end-year - $start-year + 1)"/>
                         <svg viewBox="0 0 600 185" preserveAspectRatio="xMidYMid meet"
                             aria-label="Balkendiagramm der Erwähnungen pro Jahr" role="img">
-                            <g class="chart-years">
+                            <g class="chart-years" data-unit="{$unit}">
                                 <xsl:for-each select="0 to xs:integer($axis-top div $axis-step)">
                                     <xsl:variable name="tick" select=". * $axis-step"/>
                                     <xsl:variable name="y"
@@ -1949,7 +2041,7 @@
                                         <xsl:value-of select="$tick"/>
                                     </text>
                                 </xsl:for-each>
-                                <xsl:for-each select="188 to 193">
+                                <xsl:for-each select="xs:integer(ceiling($start-year div 10)) to xs:integer(floor($end-year div 10))">
                                     <xsl:variable name="decade" select=". * 10"/>
                                     <text class="chart-tick"
                                         x="{round-half-to-even(50 + ($decade - $start-year + 0.5) * $stepWidth, 2)}"
@@ -1966,6 +2058,8 @@
                                         select="current-group()[not(@ana = 'comment')]"/>
                                     <xsl:variable name="comment-notes"
                                         select="current-group()[@ana = 'comment']"/>
+                                    <xsl:variable name="place-notes"
+                                        select="current-group()[@ana = 'correspPlace']"/>
                                     <xsl:variable name="text-count" select="count($text-notes)"/>
                                     <xsl:variable name="comment-count"
                                         select="count($comment-notes)"/>
@@ -1996,6 +2090,14 @@
                                         <xsl:if test="$comment-count gt 0">
                                             <xsl:attribute name="data-k"
                                                 select="mam:month-counts($comment-notes)"/>
+                                        </xsl:if>
+                                        <!-- Versand-/Empfangsorte zählen im Balken als Text
+                                             und sind in data-text enthalten -->
+                                        <xsl:if test="exists($place-notes)">
+                                            <xsl:attribute name="data-place"
+                                                select="count($place-notes)"/>
+                                            <xsl:attribute name="data-o"
+                                                select="mam:month-counts($place-notes)"/>
                                         </xsl:if>
                                         <xsl:if test="$text-count = 0">
                                             <xsl:attribute name="data-type">commentary</xsl:attribute>
@@ -2086,6 +2188,13 @@
                                             </summary>
                                             <div class="year-content">
                                                 <xsl:choose>
+                                                  <xsl:when test="$overflow">
+                                                  <xsl:call-template name="mentions-year-overflow">
+                                                  <xsl:with-param name="entity" select="$mentions-entity"/>
+                                                  <xsl:with-param name="year" select="xs:integer($year)"/>
+                                                  <xsl:with-param name="year-count" select="$year-count"/>
+                                                  </xsl:call-template>
+                                                  </xsl:when>
                                                   <xsl:when test="$year-count > 10">
                                                   <xsl:for-each-group select="current-group()"
                                                   group-by="substring(@corresp, 1, 7)">
@@ -2125,12 +2234,19 @@
                                                   select="replace(tokenize(data(.//@target), '/')[last()], '.xml', '.html')"/>
                                                   <li>
                                                   <xsl:attribute name="class">
-                                                  <xsl:if test="@ana = 'comment'"
-                                                  >mention-commentary</xsl:if>
+                                                  <xsl:choose>
+                                                  <xsl:when test="@ana = 'comment'"
+                                                  >mention-commentary</xsl:when>
+                                                  <xsl:when test="@ana = 'correspPlace'"
+                                                  >mention-corresp-place</xsl:when>
+                                                  </xsl:choose>
                                                   </xsl:attribute>
                                                   <a href="{$linkToDocument}">
                                                   <xsl:value-of select="."/>
                                                   </a>
+                                                  <xsl:if test="@ana = ('implied', 'implicit')">
+                                                  <xsl:text> [implizit erwähnt]</xsl:text>
+                                                  </xsl:if>
                                                   </li>
                                                   </xsl:for-each>
                                                   </ul>
@@ -2150,12 +2266,19 @@
                                                   </xsl:variable>
                                                   <li>
                                                   <xsl:attribute name="class">
-                                                  <xsl:if test="@ana = 'comment'"
-                                                  >mention-commentary</xsl:if>
+                                                  <xsl:choose>
+                                                  <xsl:when test="@ana = 'comment'"
+                                                  >mention-commentary</xsl:when>
+                                                  <xsl:when test="@ana = 'correspPlace'"
+                                                  >mention-corresp-place</xsl:when>
+                                                  </xsl:choose>
                                                   </xsl:attribute>
                                                   <a href="{$linkToDocument}">
                                                   <xsl:value-of select="."/>
                                                   </a>
+                                                  <xsl:if test="@ana = ('implied', 'implicit')">
+                                                  <xsl:text> [implizit erwähnt]</xsl:text>
+                                                  </xsl:if>
                                                   </li>
                                                   </xsl:for-each>
                                                   </ul>
@@ -2169,6 +2292,18 @@
                 </span>
             </div>
         </xsl:if>
+    </xsl:template>
+    <!-- Inhalt eines Jahresblocks, wenn die Liste zu lang ist ($mentions-max-inline).
+         Projekte können das Template überschreiben, etwa mit einem Link auf eine
+         gefilterte Ansicht. -->
+    <xsl:template name="mentions-year-overflow">
+        <xsl:param name="entity"/>
+        <xsl:param name="year" as="xs:integer"/>
+        <xsl:param name="year-count" as="xs:integer"/>
+        <p class="mentions-overflow">
+            <xsl:value-of select="$year-count"/>
+            <xsl:text> Einträge, hier nicht einzeln aufgeführt.</xsl:text>
+        </p>
     </xsl:template>
     <xsl:template name="lod-reihe">
         <xsl:param name="idno" as="node()"/>
@@ -2610,6 +2745,7 @@
             </xsl:variable>
             <xsl:variable name="first-type" select="$types-present[1]"/>
             <div class="relationen">
+                <h2 class="visually-hidden">Relationen</h2>
                 <!-- Sub-Navigation -->
                 <div class="rel-subnav" role="tablist" aria-label="Relationstypen">
                     <xsl:for-each select="$types-present">
@@ -2646,14 +2782,14 @@
                                 </xsl:for-each>
                             </xsl:variable>
                             <div class="rel-group">
-                                <h4>
+                                <h3>
                                     <span>
                                         <xsl:value-of select="current-grouping-key()"/>
                                     </span>
                                     <span class="rel-count">
                                         <xsl:value-of select="count($sorted-targets)"/>
                                     </span>
-                                </h4>
+                                </h3>
                                 <div class="rel-list">
                                     <xsl:for-each select="$sorted-targets">
                                         <a class="rel-chip" href="{concat(@other-id, '.html')}">
