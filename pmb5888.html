@@ -88,67 +88,99 @@
                <div class="life-dates">26. 1. 1781 Berlin – 21. 1. 1831 Wiepersdorf</div>
                <div class="card-body-index entity-layout">
                   <aside class="entity-sidebar" aria-label="Steckbrief">
+                     <h2 class="visually-hidden">Steckbrief</h2>
                      <div class="entity-portrait-card">
                         <div class="entity-portrait-frame"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/1_achim-von-arnim-5687-2.jpg/250px-1_achim-von-arnim-5687-2.jpg" alt=""></img></div>
                         <div class="entity-portrait-meta">
                            <div class="meta-row prof">Schriftsteller</div>
                         </div>
                      </div>
-                     <div class="side-block">
-                        <h3>Ressourcen</h3>
-                        <p class="buttonreihe"><a href="https://de.wikipedia.org/wiki/Achim_von_Arnim" target="_blank"><span class="badge rounded-pill" style="background-color: #36c; color: white; margin-top: 4px;">Wikipedia</span></a> <a href="https://schnitzler-briefe.acdh.oeaw.ac.at/pmb5888.html" target="_blank"><span class="badge rounded-pill" style="background-color: #A63437; color: white; margin-top: 4px;">Briefe mit Autorinnen und Autoren</span></a> <a href="https://fackel.oeaw.ac.at/?p=fackelp60337" target="_blank"><span class="badge rounded-pill" style="background-color: #CE0F0B; color: white; margin-top: 4px;">Fackel</span></a> <a href="https://www.kraus.wienbibliothek.at/legalkraus/pmb5888.html" target="_blank"><span class="badge rounded-pill" style="background-color: #c85545; color: white; margin-top: 4px;">Rechtsakten</span></a> <a href="https://bahr-textverzeichnis.acdh.oeaw.ac.at/pmb5888.html" target="_blank"><span class="badge rounded-pill" style="background-color: #8E4162; color: white; margin-top: 4px;">Bahr Textverzeichnis</span></a> <a href="https://www.stefanzweig.digital/o:szd.personen/sdef:TEI/get#SZDPER.33" target="_blank"><span class="badge rounded-pill" style="background-color: #631a34; color: white; margin-top: 4px;">Zweig digital</span></a> <a href="https://hanslick.acdh.oeaw.ac.at/hsl_person_id_3191.html" target="_blank"><span class="badge rounded-pill" style="background-color: #222fa8; color: white; margin-top: 4px;">Hanslick online</span></a> <button class="badge rounded-pill" style="background-color: #7D3C98;  color: white" data-bs-toggle="modal" data-bs-target="#Semantic Kraus">Semantic Kraus</button> <a href="https://schaubuehne.oeaw.ac.at/register.html?author=2661" target="_blank"><span class="badge rounded-pill" style="background-color: #11759a; color: white; margin-top: 4px;">Die Schaubühne</span></a> 
-                           <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Mikroverfilmung des Nachlasses" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Mikroverfilmung des Nachlasses" aria-hidden="true" data-bs-backdrop="true">
-                              <div class="modal-dialog">
-                                 <div class="modal-content">
-                                    <div class="modal-header">
-                                       <h5 class="modal-title" id="exampleModalLabel">Mehrfache Links</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
-                                    <div class="modal-body">
-                                       <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
-                                       <ol style="list-style-type: none; padding: 0px;"></ol>
-                                    </div>
+                     <div class="side-block ressourcen-block">
+                        <h3>Ressourcen</h3><button type="button" class="ressourcen-alle" hidden="hidden" title="Alle Gruppen einklappen" aria-label="Alle Gruppen einklappen"><span class="ressourcen-chevron" aria-hidden="true"></span><span class="ressourcen-chevron" aria-hidden="true"></span></button><div class="ressourcen-gruppen">
+                           <details class="ressourcen-gruppe" data-cluster="nachschlagewerke" open="open">
+                              <summary><img class="ressourcen-icon" src="https://schnitzler-chronik.acdh.oeaw.ac.at/images/icon-nachschlagewerke.svg" alt=""></img><span class="ressourcen-gruppe-label">Nachschlagewerke</span><span class="ressourcen-chevron" aria-hidden="true"></span></summary>
+                              <p class="buttonreihe"><a href="https://de.wikipedia.org/wiki/Achim_von_Arnim" target="_blank"><span class="badge rounded-pill" style="background-color: #36c; color: white; margin-top: 4px;">Wikipedia</span></a> </p>
+                           </details>
+                           <details class="ressourcen-gruppe" data-cluster="schnitzler" open="open">
+                              <summary><img class="ressourcen-icon" src="https://schnitzler-chronik.acdh.oeaw.ac.at/images/icon-schnitzler.svg" alt=""></img><span class="ressourcen-gruppe-label">Arthur Schnitzler</span><span class="ressourcen-chevron" aria-hidden="true"></span></summary>
+                              <p class="buttonreihe"><a href="https://schnitzler-briefe.acdh.oeaw.ac.at/pmb5888.html" target="_blank"><span class="badge rounded-pill" style="background-color: #A63437; color: white; margin-top: 4px;">Briefe mit Autorinnen und Autoren</span></a> </p>
+                           </details>
+                           <details class="ressourcen-gruppe" data-cluster="kraus" open="open">
+                              <summary><img class="ressourcen-icon" src="https://schnitzler-chronik.acdh.oeaw.ac.at/images/icon-kraus.svg" alt=""></img><span class="ressourcen-gruppe-label">Karl Kraus</span><span class="ressourcen-chevron" aria-hidden="true"></span></summary>
+                              <p class="buttonreihe"><a href="https://fackel.oeaw.ac.at/?p=fackelp60337" target="_blank"><span class="badge rounded-pill" style="background-color: #CE0F0B; color: white; margin-top: 4px;">Fackel</span></a> <a href="https://www.kraus.wienbibliothek.at/legalkraus/pmb5888.html" target="_blank"><span class="badge rounded-pill" style="background-color: #c85545; color: white; margin-top: 4px;">Rechtsakten</span></a> <button class="badge rounded-pill" style="background-color: #386A60;  color: white" data-bs-toggle="modal" data-bs-target="#Semantic Kraus">Semantic Kraus</button> </p>
+                           </details>
+                           <details class="ressourcen-gruppe" data-cluster="bahr" open="open">
+                              <summary><img class="ressourcen-icon" src="https://schnitzler-chronik.acdh.oeaw.ac.at/images/icon-bahr.svg" alt=""></img><span class="ressourcen-gruppe-label">Hermann Bahr</span><span class="ressourcen-chevron" aria-hidden="true"></span></summary>
+                              <p class="buttonreihe"><a href="https://bahr-textverzeichnis.acdh.oeaw.ac.at/pmb5888.html" target="_blank"><span class="badge rounded-pill" style="background-color: #8E4162; color: white; margin-top: 4px;">Bahr Textverzeichnis</span></a> </p>
+                           </details>
+                           <details class="ressourcen-gruppe" data-cluster="mehr" open="open">
+                              <summary><img class="ressourcen-icon" src="https://schnitzler-chronik.acdh.oeaw.ac.at/images/icon-mehr.svg" alt=""></img><span class="ressourcen-gruppe-label">Mehr</span><span class="ressourcen-chevron" aria-hidden="true"></span></summary>
+                              <p class="buttonreihe"><a href="https://www.stefanzweig.digital/o:szd.personen/sdef:TEI/get#SZDPER.33" target="_blank"><span class="badge rounded-pill" style="background-color: #631a34; color: white; margin-top: 4px;">Zweig digital</span></a> <a href="https://hanslick.acdh.oeaw.ac.at/hsl_person_id_3191.html" target="_blank"><span class="badge rounded-pill" style="background-color: #222fa8; color: white; margin-top: 4px;">Hanslick online</span></a> <a href="https://schaubuehne.oeaw.ac.at/register.html?author=2661" target="_blank"><span class="badge rounded-pill" style="background-color: #11759a; color: white; margin-top: 4px;">Die Schaubühne</span></a> </p>
+                           </details>
+                        </div>
+                        <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Mikrofilme" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Mikrofilme-label" aria-hidden="true" data-bs-backdrop="true">
+                           <div class="modal-dialog">
+                              <div class="modal-content">
+                                 <div class="modal-header">
+                                    <h2 class="modal-title h5" id="Mikrofilme-label">Mehrfache Links</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
+                                 <div class="modal-body">
+                                    <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
+                                    <ol style="list-style-type: none; padding: 0px;"></ol>
                                  </div>
                               </div>
                            </div>
-                           <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Zeitungsausschnitte" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Zeitungsausschnitte" aria-hidden="true" data-bs-backdrop="true">
-                              <div class="modal-dialog">
-                                 <div class="modal-content">
-                                    <div class="modal-header">
-                                       <h5 class="modal-title" id="exampleModalLabel">Mehrfache Links</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
-                                    <div class="modal-body">
-                                       <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
-                                       <ol style="list-style-type: none; padding: 0px;"></ol>
-                                    </div>
+                        </div>
+                        <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Zeitungsausschnitte" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Zeitungsausschnitte-label" aria-hidden="true" data-bs-backdrop="true">
+                           <div class="modal-dialog">
+                              <div class="modal-content">
+                                 <div class="modal-header">
+                                    <h2 class="modal-title h5" id="Zeitungsausschnitte-label">Mehrfache Links</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
+                                 <div class="modal-body">
+                                    <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
+                                    <ol style="list-style-type: none; padding: 0px;"></ol>
                                  </div>
                               </div>
                            </div>
-                           <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Pollaczek: Schnitzler und ich" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Pollaczek: Schnitzler und ich" aria-hidden="true" data-bs-backdrop="true">
-                              <div class="modal-dialog">
-                                 <div class="modal-content">
-                                    <div class="modal-header">
-                                       <h5 class="modal-title" id="exampleModalLabel">Mehrfache Links</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
-                                    <div class="modal-body">
-                                       <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
-                                       <ol style="list-style-type: none; padding: 0px;"></ol>
-                                    </div>
+                        </div>
+                        <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Pollaczek: Schnitzler und ich" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Pollaczek: Schnitzler und ich-label" aria-hidden="true" data-bs-backdrop="true">
+                           <div class="modal-dialog">
+                              <div class="modal-content">
+                                 <div class="modal-header">
+                                    <h2 class="modal-title h5" id="Pollaczek: Schnitzler und ich-label">Mehrfache Links</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
+                                 <div class="modal-body">
+                                    <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
+                                    <ol style="list-style-type: none; padding: 0px;"></ol>
                                  </div>
                               </div>
                            </div>
-                           <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Semantic Kraus" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Semantic Kraus" aria-hidden="true" data-bs-backdrop="true">
-                              <div class="modal-dialog">
-                                 <div class="modal-content">
-                                    <div class="modal-header">
-                                       <h5 class="modal-title" id="exampleModalLabel">Mehrfache Links</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
-                                    <div class="modal-body">
-                                       <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
-                                       <ol style="list-style-type: none; padding: 0px;">
-                                          <li>1. Link: <a href="https://sk.acdh.oeaw.ac.at/pmb5888" target="_blank"><span class="badge rounded-pill" style="background-color: #7D3C98; color: white; margin-top: 4px;">Semantic Kraus</span></a> </li>
-                                          <li>2. Link: <a href="https://sk.acdh.oeaw.ac.at/p_60337" target="_blank"><span class="badge rounded-pill" style="background-color: #7D3C98; color: white; margin-top: 4px;">Semantic Kraus</span></a> </li>
-                                       </ol>
-                                    </div>
+                        </div>
+                        <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Semantic Kraus" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Semantic Kraus-label" aria-hidden="true" data-bs-backdrop="true">
+                           <div class="modal-dialog">
+                              <div class="modal-content">
+                                 <div class="modal-header">
+                                    <h2 class="modal-title h5" id="Semantic Kraus-label">Mehrfache Links</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
+                                 <div class="modal-body">
+                                    <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
+                                    <ol style="list-style-type: none; padding: 0px;">
+                                       <li>1. Link: <a href="https://sk.acdh.oeaw.ac.at/pmb5888" target="_blank"><span class="badge rounded-pill" style="background-color: #386A60; color: white; margin-top: 4px;">Semantic Kraus</span></a> </li>
+                                       <li>2. Link: <a href="https://sk.acdh.oeaw.ac.at/p_60337" target="_blank"><span class="badge rounded-pill" style="background-color: #386A60; color: white; margin-top: 4px;">Semantic Kraus</span></a> </li>
+                                    </ol>
                                  </div>
                               </div>
                            </div>
-                        </p>
+                        </div>
+                        <div xmlns:tei="http://www.tei-c.org/ns/1.0" class="modal fade modal-sm" id="Mikroverfilmung des Nachlasses" tabindex="-1" focus="true" keyboard="true" aria-labelledby="Mikroverfilmung des Nachlasses-label" aria-hidden="true" data-bs-backdrop="true">
+                           <div class="modal-dialog">
+                              <div class="modal-content">
+                                 <div class="modal-header">
+                                    <h2 class="modal-title h5" id="Mikroverfilmung des Nachlasses-label">Mehrfache Links</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>
+                                 <div class="modal-body">
+                                    <p>Mehrfaches Vorkommen auf der angesteuerten Website: </p>
+                                    <ol style="list-style-type: none; padding: 0px;"></ol>
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
                      </div>
                      <div class="side-block">
                         <h3>Normdaten</h3>
@@ -177,10 +209,11 @@
                      </div>
                      <div id="tab-relationen" role="tabpanel" aria-labelledby="btn-tab-relationen" tabindex="0" class="entity-tab-panel active">
                         <div class="relationen">
+                           <h2 class="visually-hidden">Relationen</h2>
                            <div class="rel-subnav" role="tablist" aria-label="Relationstypen"><button type="button" id="btn-rel-Werk" role="tab" aria-controls="rel-Werk" aria-selected="true" tabindex="0" class="rel-subnav-btn active" data-rel-type="Werk">Werke <span class="c">4</span></button></div>
                            <div id="rel-Werk" role="tabpanel" aria-labelledby="btn-rel-Werk" tabindex="0" class="rel-section active" data-rel-type="Werk">
                               <div class="rel-group">
-                                 <h4><span>hat geschaffen</span><span class="rel-count">4</span></h4>
+                                 <h3><span>hat geschaffen</span><span class="rel-count">4</span></h3>
                                  <div class="rel-list"><a class="rel-chip" href="pmb78585.html">?? [Werk]</a><a class="rel-chip" href="pmb78586.html">Der tolle Invalide auf dem Fort Ratonneau</a><a class="rel-chip" href="pmb78587.html">Fürst Ganzgott und Sänger Halbgott</a><a class="rel-chip" href="pmb78588.html">Philander unter den streifenden Soldaten und Zigeunern im dreißigjährigen Krieg 1818</a></div>
                               </div>
                            </div>
