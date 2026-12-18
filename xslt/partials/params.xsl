@@ -9,5 +9,5 @@
     <xsl:param name="project_logo">../../html/img/schnitzler-lektueren.svg</xsl:param>
     <xsl:param name="base_url">https://schnitzler-lektueren.acdh.oeaw.ac.at</xsl:param>
     <xsl:param name="current-edition" select="'schnitzler-lektueren'"/>
-    <xsl:param name="current-colour" select="'#88dbdf'"/>
+    <xsl:param name="current-colour" select="'#022954'"/>
 </xsl:stylesheet>

@@ -13,7 +13,7 @@ div.dataTables_filter {
 }
 
 .navbar {
-    border-bottom: 5px solid #88dbdf !important;
+    border-bottom: 5px solid #022954 !important;
 }
 
 .dataTables_info {
@@ -46,7 +46,7 @@ div.dataTables_filter {
 }
 
 .index-card {
-    border-top: 5px solid #88dbdf;
+    border-top: 5px solid #022954;
     transition: transform .2s;
 }
 
